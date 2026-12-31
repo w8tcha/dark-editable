@@ -1,3 +1,5 @@
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fw8tcha%2Fdark-editable%2Fbadges%2Fcoverage.json)](https://github.com/w8tcha/dark-editable/actions/workflows/build.yml)
+
 # Getting started
 It is an alternative to [x-editable](https://github.com/vitalets/x-editable). Written in pure JavaScript.
 

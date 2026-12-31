@@ -1,9 +1,9 @@
 /*!
- * DarkEditable.js v2.1.7
+ * DarkEditable.js v2.1.8
  * License: MIT
  */
 import { Popover as e } from "bootstrap";
-import './dark-editable.css';//#region src/Modes/BaseMode.ts
+import './dark-editable.css';// src/Modes/BaseMode.ts
 var t = class e {
 	context;
 	constructor(t) {
@@ -35,7 +35,9 @@ var t = class e {
 	hide() {
 		throw Error("Method `hide` not define!");
 	}
-}, n = class extends t {
+}, 
+// src/Modes/PopupMode.ts
+n = class extends t {
 	popover = null;
 	init() {
 		let t = {
@@ -73,7 +75,9 @@ var t = class e {
 	hide() {
 		this.popover && this.popover.hide();
 	}
-}, r = class extends t {
+}, 
+// src/Modes/InlineMode.ts
+r = class extends t {
 	init() {
 		let e = () => {
 			if (!this.context.options.disabled) {
@@ -90,7 +94,9 @@ var t = class e {
 			this.init(), this.event_hidden();
 		}, 100);
 	}
-}, i = class e {
+}, 
+// src/Types/BaseType.ts
+i = class e {
 	context;
 	element = null;
 	error = null;
@@ -165,15 +171,17 @@ var t = class e {
 		if (!t) throw Error("URL is required!");
 		if (!this.context.options.id) throw Error("pk is required!");
 		if (!this.context.options.name) throw Error("Name is required!");
-		let n = new FormData();
-		if (n.append("id", this.context.options.id), n.append("name", this.context.options.name), n.append("value", e), this.context.options.ajaxOptions?.method === "GET") {
-			let e = [];
-			n.forEach((t, n) => {
-				e.push(`${n}=${t}`);
-			}), t += "?" + e.join("&");
+		let n = {
+			id: this.context.options.id,
+			name: this.context.options.name,
+			value: e
+		}, r = { ...this.context.options.ajaxOptions };
+		if (r.method?.toUpperCase() === "GET") delete r.body, t += (t.includes("?") ? "&" : "?") + new URLSearchParams(n);
+		else {
+			let e = new FormData();
+			Object.entries(n).forEach(([t, n]) => e.append(t, n)), r.body = e;
 		}
-		let r = { ...this.context.options.ajaxOptions };
-		return r.body = n, fetch(t, r);
+		return fetch(t, r);
 	}
 	async successResponse(e, t) {}
 	async errorResponse(e, t) {}
@@ -204,7 +212,9 @@ var t = class e {
 	getValue() {
 		return this.element ? this.element.value : "";
 	}
-}, a = class extends i {
+}, 
+// src/Types/InputType.ts
+a = class extends i {
 	create() {
 		let e = this.createElement("input");
 		e.type = typeof this.context.options.type == "string" ? this.context.options.type : "text";
@@ -229,12 +239,16 @@ var t = class e {
 		for (let [t, i] of Object.entries(n)) r.includes(t) && i !== void 0 && e.setAttribute(t, String(i));
 		return this.createContainer(e);
 	}
-}, o = class extends i {
+}, 
+// src/Types/TextAreaType.ts
+o = class extends i {
 	create() {
 		let e = this.createElement("textarea");
 		return this.createContainer(e);
 	}
-}, s = class extends i {
+}, 
+// src/Types/SelectType.ts
+s = class extends i {
 	create() {
 		let e = this.createElement("select");
 		return this.context.options.source && Array.isArray(this.context.options.source) && this.context.options.source.forEach((t) => {
@@ -252,7 +266,9 @@ var t = class e {
 	initOptions() {
 		this.context.get_opt("source", []), this.context.options && typeof this.context.options.source == "string" && this.context.options.source !== "" && (this.context.options.source = JSON.parse(this.context.options.source));
 	}
-}, c = class extends i {
+}, 
+// src/Types/DateType.ts
+c = class extends i {
 	create() {
 		let e = this.createElement("input");
 		return e.type = "date", this.createContainer(e);
@@ -264,7 +280,9 @@ var t = class e {
 	initOptions() {
 		this.context.setValue(this.context.getValue());
 	}
-}, l = class extends c {
+}, 
+// src/Types/DateTimeType.ts
+l = class extends c {
 	create() {
 		let e = this.createElement("input");
 		return e.type = "datetime-local", this.createContainer(e);
@@ -272,13 +290,15 @@ var t = class e {
 	initOptions() {
 		this.context.setValue(this.context.getValue());
 	}
-}, u = class {
+}, 
+// src/dark-editable.ts
+u = class {
 	element;
 	options;
 	typeElement;
 	modeElement;
 	constructor(e, t = {}) {
-		this.element = e, this.options = { ...t }, this.init_options(), this.typeElement = this.route_type(), this.typeElement.initOptions(), this.modeElement = this.route_mode(), this.modeElement.init(), this.setValue(this.element.innerHTML), this.init_style(), this.options.disabled && this.disable(), this.element.dispatchEvent(new CustomEvent("init", { detail: { DarkEditable: this } }));
+		this.element = e, this.options = { ...t }, this.init_options(), this.typeElement = this.route_type(), this.typeElement.initOptions(), this.modeElement = this.route_mode(), this.modeElement.init(), this.setValue(this.getValue()), this.init_style(), this.options.disabled && this.disable(), this.element.dispatchEvent(new CustomEvent("init", { detail: { DarkEditable: this } }));
 	}
 	get_opt(e, t) {
 		return this.options[e] = this.element.dataset?.[e] ?? this.options?.[e] ?? t;
@@ -357,7 +377,6 @@ var t = class e {
 		return this.options[e] ?? null;
 	}
 };
-//#endregion
 export { u as default };
 
 //# sourceMappingURL=dark-editable.js.map

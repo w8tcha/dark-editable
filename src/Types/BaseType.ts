@@ -163,21 +163,22 @@ export default class BaseType{
         if(!this.context.options.name){
             throw new Error('Name is required!');
         }
-        const form = new FormData;
-        form.append('id', this.context.options.id);
-        form.append('name', this.context.options.name);
-        form.append('value', new_value);
+        const data = {
+            id: this.context.options.id,
+            name: this.context.options.name,
+            value: new_value
+        };
+        const ajaxOptions = {...this.context.options.ajaxOptions};
 
-        if(this.context.options.ajaxOptions?.method === 'GET'){
-            const params: [string?] = [];
-            form.forEach((value, key) => {
-                params.push(`${key}=${value}`);
-            });
-            url += '?' + params.join('&');
+        if(ajaxOptions.method?.toUpperCase() === 'GET'){
+            // GET requests must not have a body
+            delete ajaxOptions.body;
+            url += (url.includes('?') ? '&' : '?') + new URLSearchParams(data);
+        } else {
+            const form = new FormData;
+            Object.entries(data).forEach(([key, value]) => form.append(key, value));
+            ajaxOptions.body = form;
         }
-        
-		const ajaxOptions = {...this.context.options.ajaxOptions};
-        ajaxOptions.body = form;
         return fetch(url, ajaxOptions);
     }
 

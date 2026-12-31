@@ -27,7 +27,7 @@ export default class DarkEditable{
         this.typeElement.initOptions();
         this.modeElement = this.route_mode();
         this.modeElement.init();
-        this.setValue(this.element.innerHTML);
+        this.setValue(this.getValue());
         this.init_style();
         if(this.options.disabled){
             this.disable();
